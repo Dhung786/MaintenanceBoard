@@ -34,12 +34,16 @@ public sealed class RepairStore
         }
     }
 
-    public bool Delete(int id)
+    public RepairItem? Remove(int id)
     {
         lock (_sync)
         {
             var item = _items.FirstOrDefault(x => x.Id == id);
-            return item is not null && _items.Remove(item);
+            if (item is null)
+                return null;
+
+            _items.Remove(item);
+            return item;
         }
     }
 }
