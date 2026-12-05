@@ -44,15 +44,13 @@ app.MapDelete("/api/repairs/{id:int}", async (
     RepairStore store,
     IHubContext<RepairHub> hubContext) =>
 {
-    var item = store.GetById(id);
-    if (item is null)
+    var deletedItem = store.Remove(id);
+    if (deletedItem is null)
     {
         return Results.NotFound();
     }
 
-    store.Delete(id);
-
-    await hubContext.Clients.All.SendAsync("RepairDeleted", new { id });
+    await hubContext.Clients.All.SendAsync("RepairDeleted", new { id = deletedItem.Id });
 
     return Results.NoContent();
 });
